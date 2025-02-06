@@ -40,4 +40,7 @@
         <arg name="robot_file" value="$(var robot_file)"/>
     </include>
 
+    <!-- Battery monitor -->
+    <node pkg="fastbot_firmware" exec="battery_monitor.py" name="battery_monitor_node" output="screen"/>
+
 </launch>
