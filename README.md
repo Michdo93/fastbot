@@ -1,4 +1,4 @@
-# FastBot Student
+# FastBot
 
 ## ⚙️ Initial Setup
 
