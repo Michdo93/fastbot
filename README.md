@@ -58,7 +58,6 @@ ls -la /dev/arduino_nano /dev/lslidar
 ## 🐳 Run Docker Container
 
 1. To start the FastBot, use our Docker compose:
-
 ```
 docker compose -f ~/git-repo/fastbot/docker/docker-compose.yaml up -d
 ```
@@ -66,9 +65,8 @@ docker compose -f ~/git-repo/fastbot/docker/docker-compose.yaml up -d
 ✅ The container will now always run at boot, which will make the FastBot immediately available.
 
 2. Check FastBot's ROS 2 topics:
-
 ```
-ROS 2 topic list
+ros2 topic list
 ```
 
 
