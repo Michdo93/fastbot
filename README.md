@@ -24,7 +24,7 @@ git clone -b docker https://bitbucket.org/theconstructcore/fastbot.git
 
 5. Run script `/home/fastbot/git-repo/fastbot/docker/install_docker.sh`:
 
-🔎 Make sure to follow [`install_ubuntu_server.md`](docs/install_ubuntu_server.md) to set fastbot as username.
+🔎 Make sure to follow [`install_ubuntu_server.md`](docs/install_ubuntu_server.md) to set username as `fastbot`.
 ```
 /home/fastbot/git-repo/fastbot/docker/install_docker.sh
 ```
