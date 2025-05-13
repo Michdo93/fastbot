@@ -1,5 +1,7 @@
 # FastBot
 
+---
+
 ## ⚙️ Initial Setup
 
 After robot assembly, these are the steps to setup the robot's software:
@@ -51,6 +53,8 @@ ls -la /dev/arduino_nano /dev/lslidar
 9. [Configure Raspberry Pi Camera for compatibility with `v4l2_camera`.](docs/raspicam_v4l2.md)
 
 10. [Upload `ROSArduinoBridge.ino` to Arduino with Arduino's IDE](docs/upload_microcontroller_firmware.md).
+
+---
 
 ## 🐳 Run Docker Container
 
