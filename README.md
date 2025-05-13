@@ -32,7 +32,7 @@ git clone -b docker https://bitbucket.org/theconstructcore/fastbot.git
 sudo groupadd docker
 sudo usermod -aG docker $USER
 ```
-7. Lot out and log back in for groups to be re-evaluated.
+7. Log out and log back in for groups to be re-evaluated.
 
 8. Add udev rules for Arduino and LSLiDAR:
 ```
