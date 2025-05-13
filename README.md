@@ -34,7 +34,6 @@ sudo usermod -aG docker $USER
 ```
 7. Lot out and log back in for groups to be re-evaluated.
 
-
 8. Add udev rules for Arduino and LSLiDAR:
 ```
 # Copy the udev rules files to the system directory
