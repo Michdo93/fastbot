@@ -21,17 +21,20 @@ cd && mkdir git-repo
 cd git-repo/
 git clone -b docker https://bitbucket.org/theconstructcore/fastbot.git
 ```
+
 5. Run script `/home/fastbot/git-repo/fastbot/docker/install_docker.sh`:
 
 🔎 Make sure to follow [`install_ubuntu_server.md`](docs/install_ubuntu_server.md) to set fastbot as username.
 ```
 /home/fastbot/git-repo/fastbot/docker/install_docker.sh
 ```
+
 6. Add docker to sudo group:
 ```
 sudo groupadd docker
 sudo usermod -aG docker $USER
 ```
+
 7. Log out and log back in for groups to be re-evaluated.
 
 8. Add udev rules for Arduino and LSLiDAR:
@@ -47,7 +50,6 @@ sudo udevadm trigger
 # Verify that the rules are working (should show the symbolic links)
 ls -la /dev/arduino_nano /dev/lslidar
 ```
-
 
 9. [Configure Raspberry Pi Camera for compatibility with `v4l2_camera`.](docs/raspicam_v4l2.md)
 
