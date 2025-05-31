@@ -9,6 +9,7 @@ After robot assembly, these are the steps to setup the robot's software:
 1. [Flash FastBot image](docs/install_fastbot_image.md) in Raspberry Pi's mini SD card.
 
 ### Configure LSX10 LiDAR parameters:
+
 1. Create a parameter file for volume mounting if it doesn't exist:
 ```
 sudo nano ~/git-repo/fastbot/docker/volumes/lsx10.yaml
@@ -17,7 +18,7 @@ sudo nano ~/git-repo/fastbot/docker/volumes/lsx10.yaml
 ```
 /lslidar_driver_node:
   ros__parameters: 
-    frame_id: fastbot_laser_link
+    frame_id: fastbot_lidar
     group_ip: 224.1.1.2
     add_multicast: false 
     device_ip: 192.168.1.200
