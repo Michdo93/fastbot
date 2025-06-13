@@ -73,15 +73,29 @@ network:
                 addresses:
                 - 8.8.8.8
                 - 1.1.1.1
+                - 180.76.76.76 # Baidu
             optional: true 
 ```
 
 
 5. Save file and eject SD card from your PC.
 
+### Get FastBot IP address
+
+Now that the FastBot connected to your WiFi, you need to know its IP so you can access it.
+
+1. For this, download the app Network Scanner on your phone, available in [Android](https://play.google.com/store/apps/details?id=com.myprog.netscan&hl=en) and iOS.
+2. Turn on the Raspberry Pi and wait around 2 to 3 minutes for it to boot.
+3. In the app, scan your WiFi network and look for a hostname with the name `fastbot`.
+4. Write down the IP below it.
+
 ## 3. Log in to Raspberry Pi
 
-Now that is connected to the internet, access the RPi through an HDMI screen or through `ssh` if you know the newly assigned IP.
+Now that is connected to the internet, access the RPi through `ssh` with the IP you wrote down:
+
+```
+ssh fastbot@[REPLACE_WITH_FASTBOT_IP]
+
 
 * Once it boots, enter the fastbot login and password:
   
