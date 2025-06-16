@@ -1,4 +1,4 @@
-${ROBOT_NAME}/lslidar_driver_node:
+$ROBOT_NAME/lslidar_driver_node:
   ros__parameters: 
     frame_id: fastbot_lidar                                #激光坐标
     group_ip: 224.1.1.2
