@@ -2,7 +2,7 @@ name: fastbot_humble
 
 services:
   fastbot-humble-container:
-    image: theconstructai/fastbot:student
+    image: theconstructai/fastbot:pro
     pull_policy: always
     privileged: true
     network_mode: host
