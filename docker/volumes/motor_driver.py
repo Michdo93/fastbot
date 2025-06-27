@@ -86,12 +86,45 @@ class MotorDriver(Node):
         self.m1_spd = 0.0
         self.m2_spd = 0.0
         self.mutex = Lock()  # Mutex to ensure thread-safe serial communication.
+        
+        # Encoder overflow handling (assuming 32-bit signed integers)
+        self.encoder_max = 2**31 - 1
+        self.encoder_min = -2**31
+        
+        # Outlier detection parameters
+        self.max_encoder_jump = self.encoder_cpr * 2  # Max reasonable encoder change per cycle
+        self.velocity_filter_alpha = 0.8  # Low-pass filter coefficient for velocity smoothing
+        self.filtered_m1_spd = 0.0
+        self.filtered_m2_spd = 0.0
+        
+        # First encoder reading flag
+        self.first_encoder_read = True
 
         # Initialize odometry variables
         self.x = 0.0  # Position in x
         self.y = 0.0  # Position in y
         self.theta = 0.0  # Orientation (yaw)
-        self.last_time = self.get_clock().now()  # Last update time
+        self.last_odom_time = self.get_clock().now()  # Last odometry update time
+        
+        # Odometry covariance parameters (tune these based on your robot's characteristics)
+        self.pose_covar_diagonal = [0.001, 0.001, 0.0, 0.0, 0.0, 0.001]  # x, y, z, roll, pitch, yaw
+        self.twist_covar_diagonal = [0.001, 0.001, 0.0, 0.0, 0.0, 0.001]  # vx, vy, vz, vroll, vpitch, vyaw
+        
+        # Calibration parameters for systematic error correction
+        self.declare_parameter("wheel_separation_multiplier", value=1.0)
+        self.wheel_separation_multiplier = self.get_parameter("wheel_separation_multiplier").value
+        self.declare_parameter("left_wheel_radius_multiplier", value=1.0)
+        self.left_wheel_radius_multiplier = self.get_parameter("left_wheel_radius_multiplier").value
+        self.declare_parameter("right_wheel_radius_multiplier", value=1.0)
+        self.right_wheel_radius_multiplier = self.get_parameter("right_wheel_radius_multiplier").value
+        
+        # Apply calibration multipliers
+        self.effective_wheel_separation = self.wheel_separation * self.wheel_separation_multiplier
+        self.effective_left_wheel_radius = self.wheel_radius * self.left_wheel_radius_multiplier
+        self.effective_right_wheel_radius = self.wheel_radius * self.right_wheel_radius_multiplier
+        
+        # Odometry reset service (optional - can be added later)
+        # self.reset_odom_srv = self.create_service(Empty, 'reset_odometry', self.reset_odometry_callback)
 
         # Attempt to establish a serial connection; log error if unsuccessful.
         try:
@@ -200,63 +233,153 @@ class MotorDriver(Node):
                 "Non-finite motor count detected, skipping command send."
             )
 
+    def handle_encoder_overflow(self, current_enc: int, last_enc: int) -> int:
+        """Handle encoder overflow/underflow for continuous counting.
+        
+        Args:
+            current_enc: Current encoder reading
+            last_enc: Previous encoder reading
+            
+        Returns:
+            Corrected encoder difference accounting for overflow
+        """
+        diff = current_enc - last_enc
+        
+        # Check for overflow (positive to negative transition)
+        if diff < -self.encoder_max / 2:
+            diff += (self.encoder_max - self.encoder_min + 1)
+        # Check for underflow (negative to positive transition)  
+        elif diff > self.encoder_max / 2:
+            diff -= (self.encoder_max - self.encoder_min + 1)
+            
+        return diff
+    
+    def is_encoder_jump_outlier(self, diff: int) -> bool:
+        """Detect if encoder change is an outlier (likely noise or error).
+        
+        Args:
+            diff: Encoder count difference
+            
+        Returns:
+            True if the change is considered an outlier
+        """
+        return abs(diff) > self.max_encoder_jump
+
     def check_encoders(self) -> None:
         """Reads encoder values, calculates speed, and publishes encoder readings and motor speeds."""
         resp = self.send_encoder_read_command()
-        if resp:
-            # Calculate time elapsed since the last encoder read.
-            new_time = self.get_clock().now()
-            time_diff = (new_time - self.last_enc_read_time).nanoseconds / 1e9
-            self.last_enc_read_time = new_time
+        if not resp or len(resp) < 2:
+            self._logger.warning("Invalid encoder response received")
+            return
+            
+        # Calculate time elapsed since the last encoder read.
+        new_time = self.get_clock().now()
+        time_diff = (new_time - self.last_enc_read_time).nanoseconds / 1e9
+        
+        # Skip if time difference is too small (avoid division by very small numbers)
+        if time_diff < 0.001:  # Less than 1ms
+            return
+            
+        self.last_enc_read_time = new_time
 
-            # Determine encoder change and speed for each motor.
-            m1_diff = resp[0] - self.last_m1_enc
+        # Handle first encoder reading
+        if self.first_encoder_read:
             self.last_m1_enc = resp[0]
-            m2_diff = resp[1] - self.last_m2_enc
             self.last_m2_enc = resp[1]
+            self.first_encoder_read = False
+            return
 
-            # Convert encoder counts to radian speeds.
-            rads_per_ct = 2 * math.pi / self.encoder_cpr
-            self.m1_spd = m1_diff * rads_per_ct / time_diff
-            self.m2_spd = m2_diff * rads_per_ct / time_diff
+        # Calculate encoder differences with overflow handling
+        m1_diff = self.handle_encoder_overflow(resp[0], self.last_m1_enc)
+        m2_diff = self.handle_encoder_overflow(resp[1], self.last_m2_enc)
+        
+        # Check for outliers and filter them out
+        if self.is_encoder_jump_outlier(m1_diff) or self.is_encoder_jump_outlier(m2_diff):
+            self._logger.warning(f"Encoder outlier detected: M1={m1_diff}, M2={m2_diff}, skipping update")
+            return
+            
+        # Update encoder values
+        self.last_m1_enc = resp[0]
+        self.last_m2_enc = resp[1]
 
-            # Publish the motor velocities.
-            spd_msg = MotorVels()
-            spd_msg.mot_1_rad_sec = self.m1_spd
-            spd_msg.mot_2_rad_sec = self.m2_spd
-            self.motor_vels_pub_.publish(spd_msg)
+        # Convert encoder counts to radian speeds.
+        rads_per_ct = 2 * math.pi / self.encoder_cpr
+        raw_m1_spd = m1_diff * rads_per_ct / time_diff
+        raw_m2_spd = m2_diff * rads_per_ct / time_diff
+        
+        # Apply low-pass filter to smooth velocity measurements
+        self.filtered_m1_spd = (self.velocity_filter_alpha * self.filtered_m1_spd + 
+                               (1 - self.velocity_filter_alpha) * raw_m1_spd)
+        self.filtered_m2_spd = (self.velocity_filter_alpha * self.filtered_m2_spd + 
+                               (1 - self.velocity_filter_alpha) * raw_m2_spd)
+        
+        # Use filtered velocities for odometry
+        self.m1_spd = self.filtered_m1_spd
+        self.m2_spd = self.filtered_m2_spd
 
-            # Publish raw encoder values.
-            enc_msg = EncoderVals()
-            enc_msg.mot_1_enc_val = self.last_m1_enc
-            enc_msg.mot_2_enc_val = self.last_m2_enc
-            self.encoder_pub_.publish(enc_msg)
+        # Publish the motor velocities.
+        spd_msg = MotorVels()
+        spd_msg.mot_1_rad_sec = self.m1_spd
+        spd_msg.mot_2_rad_sec = self.m2_spd
+        self.motor_vels_pub_.publish(spd_msg)
+
+        # Publish raw encoder values.
+        enc_msg = EncoderVals()
+        enc_msg.mot_1_enc_val = self.last_m1_enc
+        enc_msg.mot_2_enc_val = self.last_m2_enc
+        self.encoder_pub_.publish(enc_msg)
 
            
 
     def publish_odometry(self) -> None:
-        """Publish odometry data based on encoder readings."""
+        """Publish odometry data based on encoder readings with improved accuracy and covariance."""
         current_time = self.last_enc_read_time
-        dt = (current_time - self.last_time).nanoseconds / 1e9
-        self.last_time = current_time
+        dt = (current_time - self.last_odom_time).nanoseconds / 1e9
+        self.last_odom_time = current_time
 
-        if dt <= 0:
+        # Skip if time difference is too small or invalid
+        if dt <= 0 or dt > 1.0:  # Skip if dt > 1 second (likely a jump)
             return
 
-        # Calculate distance traveled by each wheel
-        left_distance = self.m1_spd * dt * self.wheel_radius
-        right_distance = self.m2_spd * dt * self.wheel_radius
+        # Calculate distance traveled by each wheel using calibrated wheel radii
+        left_distance = self.m1_spd * dt * self.effective_left_wheel_radius
+        right_distance = self.m2_spd * dt * self.effective_right_wheel_radius
 
-        # Calculate average distance and change in orientation
+        # Calculate robot motion using differential drive kinematics with calibrated wheel separation
         avg_distance = (left_distance + right_distance) / 2.0
-        d_theta = (right_distance - left_distance) / self.wheel_separation
+        d_theta = (right_distance - left_distance) / self.effective_wheel_separation
+        
+        # For better accuracy, calculate position change in robot frame first
+        # then transform to global frame
+        if abs(d_theta) < 1e-6:  # Straight line motion
+            dx_robot = avg_distance
+            dy_robot = 0.0
+        else:
+            # Curved motion - use arc calculation
+            radius = avg_distance / d_theta
+            dx_robot = radius * math.sin(d_theta)
+            dy_robot = radius * (1 - math.cos(d_theta))
+        
+        # Transform robot-frame motion to global frame
+        cos_theta = math.cos(self.theta)
+        sin_theta = math.sin(self.theta)
+        dx_global = dx_robot * cos_theta - dy_robot * sin_theta
+        dy_global = dx_robot * sin_theta + dy_robot * cos_theta
+        
+        # Update robot position and orientation
+        self.x += dx_global
+        self.y += dy_global
+        self.theta += d_theta
+        
+        # Normalize theta to [-pi, pi] for better numerical stability
+        while self.theta > math.pi:
+            self.theta -= 2 * math.pi
+        while self.theta < -math.pi:
+            self.theta += 2 * math.pi
 
-        # Update robot position
-        self.theta = (self.theta + d_theta) % (
-            2 * math.pi
-        )  # Keep theta within [0, 2*pi]
-        self.x += avg_distance * math.cos(self.theta)
-        self.y += avg_distance * math.sin(self.theta)
+        # Calculate current velocities
+        linear_vel = avg_distance / dt
+        angular_vel = d_theta / dt
 
         # Create and publish odometry message
         odom_msg = Odometry()
@@ -268,6 +391,7 @@ class MotorDriver(Node):
         odom_msg.pose.pose.position.x = self.x
         odom_msg.pose.pose.position.y = self.y
         odom_msg.pose.pose.position.z = 0.0
+        
         # Set orientation as quaternion
         quat = self.euler_to_quaternion(0, 0, self.theta)
         odom_msg.pose.pose.orientation.x = quat[0]
@@ -275,9 +399,45 @@ class MotorDriver(Node):
         odom_msg.pose.pose.orientation.z = quat[2]
         odom_msg.pose.pose.orientation.w = quat[3]
 
-        # Set velocity
-        odom_msg.twist.twist.linear.x = avg_distance / dt
-        odom_msg.twist.twist.angular.z = d_theta / dt
+        # Set velocity in robot frame
+        odom_msg.twist.twist.linear.x = linear_vel
+        odom_msg.twist.twist.linear.y = 0.0
+        odom_msg.twist.twist.linear.z = 0.0
+        odom_msg.twist.twist.angular.x = 0.0
+        odom_msg.twist.twist.angular.y = 0.0
+        odom_msg.twist.twist.angular.z = angular_vel
+        
+        # Set covariance matrices for pose and twist
+        # Pose covariance (6x6 matrix in row-major order: x, y, z, roll, pitch, yaw)
+        pose_covariance = [0.0] * 36
+        twist_covariance = [0.0] * 36
+        
+        # Calculate dynamic covariance based on motion
+        # Higher uncertainty when moving faster or turning
+        base_xy_var = self.pose_covar_diagonal[0]
+        base_theta_var = self.pose_covar_diagonal[5]
+        
+        # Scale covariance with speed (more motion = more uncertainty)
+        speed_factor = 1.0 + abs(linear_vel) * 0.1 + abs(angular_vel) * 0.2
+        
+        # Set pose covariance diagonal elements
+        pose_covariance[0] = base_xy_var * speed_factor  # x
+        pose_covariance[7] = base_xy_var * speed_factor  # y
+        pose_covariance[14] = 1e6  # z (very high - we don't move in z)
+        pose_covariance[21] = 1e6  # roll (very high - differential drive)
+        pose_covariance[28] = 1e6  # pitch (very high - differential drive)
+        pose_covariance[35] = base_theta_var * speed_factor  # yaw
+        
+        # Set twist covariance diagonal elements
+        twist_covariance[0] = self.twist_covar_diagonal[0] * speed_factor  # vx
+        twist_covariance[7] = 1e6  # vy (very high - differential drive)
+        twist_covariance[14] = 1e6  # vz (very high - no z motion)
+        twist_covariance[21] = 1e6  # vroll (very high - differential drive)
+        twist_covariance[28] = 1e6  # vpitch (very high - differential drive)
+        twist_covariance[35] = self.twist_covar_diagonal[5] * speed_factor  # vyaw
+        
+        odom_msg.pose.covariance = pose_covariance
+        odom_msg.twist.covariance = twist_covariance
 
         # Publish message
         self.odom_pub_.publish(odom_msg)
