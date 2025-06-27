@@ -80,7 +80,7 @@ class MotorDriver(Node):
         self.create_timer(0.05, self._timer_callback, callback_group=self.callback_group)
 
         # Initialize encoder and speed tracking variables.
-        self.last_enc_read_time = time.time()
+        self.last_enc_read_time = self.get_clock().now()
         self.last_m1_enc = 0
         self.last_m2_enc = 0
         self.m1_spd = 0.0
@@ -91,7 +91,7 @@ class MotorDriver(Node):
         self.x = 0.0  # Position in x
         self.y = 0.0  # Position in y
         self.theta = 0.0  # Orientation (yaw)
-        self.last_time = time.time()  # Last update time
+        self.last_time = self.get_clock().now()  # Last update time
 
         # Attempt to establish a serial connection; log error if unsuccessful.
         try:
@@ -205,8 +205,8 @@ class MotorDriver(Node):
         resp = self.send_encoder_read_command()
         if resp:
             # Calculate time elapsed since the last encoder read.
-            new_time = time.time()
-            time_diff = new_time - self.last_enc_read_time
+            new_time = self.get_clock().now()
+            time_diff = (new_time - self.last_enc_read_time).nanoseconds / 1e9
             self.last_enc_read_time = new_time
 
             # Determine encoder change and speed for each motor.
@@ -237,10 +237,10 @@ class MotorDriver(Node):
     def publish_odometry(self) -> None:
         """Publish odometry data based on encoder readings."""
         current_time = self.last_enc_read_time
-        dt = current_time - self.last_time
+        dt = (current_time - self.last_time).nanoseconds / 1e9
         self.last_time = current_time
 
-        if dt == 0:
+        if dt <= 0:
             return
 
         # Calculate distance traveled by each wheel
@@ -260,7 +260,7 @@ class MotorDriver(Node):
 
         # Create and publish odometry message
         odom_msg = Odometry()
-        odom_msg.header.stamp = self.get_clock().now().to_msg()
+        odom_msg.header.stamp = current_time.to_msg()
         odom_msg.header.frame_id = self.args.robot_name_value + "_odom"
         odom_msg.child_frame_id = self.args.robot_name_value + "_base_link"
 
@@ -311,7 +311,7 @@ class MotorDriver(Node):
         """
         # Create transform message
         transform = TransformStamped()
-        transform.header.stamp = self.get_clock().now().to_msg()
+        transform.header.stamp = self.last_enc_read_time.to_msg()
         transform.header.frame_id = self.args.robot_name_value + "_odom"
         transform.child_frame_id = self.args.robot_name_value + "_base_link"
         
