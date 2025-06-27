@@ -247,7 +247,7 @@
         </link>
         <!-- Joint from base_link to lslidar_n10 -->
         <joint name="${robot_name}_lidar" type="fixed">
-            <origin xyz="-0.058944 -0.0168289 0.147435" rpy="-2.95369e-31 -1.74068e-33 -1.5708"/>
+            <origin xyz="-0.058944 -0.0168289 0.147435" rpy="-2.95369e-31 -1.74068e-33 0"/>
             <parent link="${robot_name}_base_link"/>
             <child link="${robot_name}_lidar"/>
             <axis xyz="0 0 1"/>
