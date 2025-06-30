@@ -93,9 +93,6 @@ class MotorDriver(Node):
         
         # Outlier detection parameters
         self.max_encoder_jump = self.encoder_cpr * 2  # Max reasonable encoder change per cycle
-        self.velocity_filter_alpha = 0.8  # Low-pass filter coefficient for velocity smoothing
-        self.filtered_m1_spd = 0.0
-        self.filtered_m2_spd = 0.0
         
         # First encoder reading flag
         self.first_encoder_read = True
@@ -307,15 +304,9 @@ class MotorDriver(Node):
         raw_m1_spd = m1_diff * rads_per_ct / time_diff
         raw_m2_spd = m2_diff * rads_per_ct / time_diff
         
-        # Apply low-pass filter to smooth velocity measurements
-        self.filtered_m1_spd = (self.velocity_filter_alpha * self.filtered_m1_spd + 
-                               (1 - self.velocity_filter_alpha) * raw_m1_spd)
-        self.filtered_m2_spd = (self.velocity_filter_alpha * self.filtered_m2_spd + 
-                               (1 - self.velocity_filter_alpha) * raw_m2_spd)
-        
-        # Use filtered velocities for odometry
-        self.m1_spd = self.filtered_m1_spd
-        self.m2_spd = self.filtered_m2_spd
+        # Use raw velocities directly for odometry (no filtering to avoid drift)
+        self.m1_spd = raw_m1_spd
+        self.m2_spd = raw_m2_spd
 
         # Publish the motor velocities.
         spd_msg = MotorVels()
