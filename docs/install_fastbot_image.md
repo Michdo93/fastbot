@@ -96,7 +96,7 @@ Now that is connected to the internet, access the RPi through `ssh` with the IP 
 ```
 ssh fastbot@[REPLACE_WITH_FASTBOT_IP]
 
-
+```
 * Once it boots, enter the fastbot login and password:
   
   * Username: `fastbot`
