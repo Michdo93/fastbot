@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
-export CYCLONEDDS_URI=/var/lib/theconstruct.rrl/cyclonedds.xml
+export CYCLONEDDS_URI=/var/lib/theconstruct.rrl/cyclonedds_husarnet.xml
 
 # Process the lsx10.yaml template with environment variable substitution
 # This creates a processed copy without modifying the original mounted file
