@@ -21,7 +21,7 @@ sudo snap install rpi-imager
 If you are on Windows or Mac, follow [these](https://www.raspberrypi.com/software/) installation instructions.
 
 2. Insert SD card in your PC.
-3. Download the FastBot image [here](https://drive.google.com/file/d/1T_e-sgQTuPD7NBw4SBajwiiIHiSioJy8/view?usp=sharing). If you can't download it, contact info@theconstructsim.com.
+3. Download the FastBot image [here](https://drive.google.com/drive/folders/1fViCr7HKWYbVm4Ek3prRAmf80c4OZNlg?usp=sharing). If you can't download it, contact info@theconstructsim.com.
 3. Look for `Imager` in your system and open it.
 4. Choose `Raspberry Pi 4` as the device.
 5. Click on `CHOOSE OS` and select `Use custom - Select a custom .img from your computer`.
