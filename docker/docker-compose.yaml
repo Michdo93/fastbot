@@ -7,7 +7,7 @@ services:
     network_mode: host
     container_name: fastbot-student-humble
     environment:
-      - ROBOT_NAME=fastbot_1
+      - ROBOT_NAME=fastbot_X
       - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
       - CYCLONEDDS_URI=/var/lib/theconstruct.rrl/cyclonedds.xml
     group_add:
@@ -15,7 +15,6 @@ services:
     volumes: 
       - /var/lib/theconstruct.rrl/:/var/lib/theconstruct.rrl/
       - /dev:/dev
-      - /dev/video0:/dev/video0
       - ./volumes/ros_entrypoint.sh:/ros_entrypoint.sh
       - ./volumes/bringup.sh:/bringup.sh
       - ./volumes/bringup.launch.xml:/root/ros2_ws/install/fastbot_bringup/share/fastbot_bringup/launch/bringup.launch.xml 
@@ -23,6 +22,7 @@ services:
       - ./volumes/lsx10.yaml.template:/root/ros2_ws/install/lslidar_driver/share/lslidar_driver/params/lsx10.yaml.template
       - ./volumes/fastbot_body.xacro:/root/ros2_ws/install/fastbot_description/share/fastbot_description/models/urdf/fastbot_body.xacro
       - ./volumes/motor_driver.py:/root/ros2_ws/install/serial_motor/lib/python3.10/site-packages/serial_motor/motor_driver.py
+      - ./volumes/battery_monitor.py:/root/ros2_ws/install/fastbot_power_module_battery_monitor/lib/python3.10/site-packages/fastbot_power_module_battery_monitor/battery_monitor.py
     entrypoint: /ros_entrypoint.sh
     command: ["/bringup.sh"]
     restart: always
