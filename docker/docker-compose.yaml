@@ -3,18 +3,17 @@ name: fastbot_humble
 services:
   fastbot-humble-container:
     image: theconstructai/fastbot:pro
-    pull_policy: always
     privileged: true
     network_mode: host
     container_name: fastbot-student-humble
     environment:
-      - ROBOT_NAME=fastbot
+      - ROBOT_NAME=fastbot_1
       - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
-      - CYCLONEDDS_URI=/var/lib/theconstruct.rrl/cyclonedds_husarnet.xml
+      - CYCLONEDDS_URI=/var/lib/theconstruct.rrl/cyclonedds.xml
     group_add:
       - "44"  # Video group GID
     volumes: 
-      - /var/lib/theconstruct.rrl/cyclonedds_husarnet.xml:/var/lib/theconstruct.rrl/cyclonedds_husarnet.xml
+      - /var/lib/theconstruct.rrl/:/var/lib/theconstruct.rrl/
       - /dev:/dev
       - /dev/video0:/dev/video0
       - ./volumes/ros_entrypoint.sh:/ros_entrypoint.sh

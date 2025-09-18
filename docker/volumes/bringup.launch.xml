@@ -7,7 +7,7 @@
     <arg name="serial_port" default="/dev/arduino_nano"/>
     <arg name="baud_rate" default="57600"/>
     <arg name="loop_rate" default="30"/>
-    <arg name="encoder_cpr" default="2550"/>
+    <arg name="encoder_cpr" default="2542"/>
 
     <!-- Differential serial motor driver -->
     <include file="$(find-pkg-share serial_motor)/launch/serial_motor.launch.py">
@@ -35,5 +35,10 @@
         <param name="close_duty" value="10"/>
         <param name="open_duty" value="20"/>
     </node>
+
+    <!-- Battery monitor -->
+    <include file="$(find-pkg-share fastbot_power_module_battery_monitor)/launch/battery_monitor.launch.py">
+        <arg name="robot_name" value="$(var robot_name)"/>
+    </include>
 
 </launch>
