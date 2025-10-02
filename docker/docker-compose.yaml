@@ -5,12 +5,13 @@ services:
     image: theconstructai/fastbot:pro
     privileged: true
     network_mode: host
-    container_name: fastbot-student-humble
+    container_name: fastbot-humble-container
     environment:
       - ROBOT_NAME=fastbot_X
       - ROS_DOMAIN_ID=0
-      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
-      - CYCLONEDDS_URI=/var/lib/theconstruct.rrl/cyclonedds.xml
+      # Uncomment environment variables below if robot is registered with The Construct's Real Robot Service
+      #- RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      #- CYCLONEDDS_URI=/var/lib/theconstruct.rrl/cyclonedds_husarnet.xml
     group_add:
       - "44"  # Video group GID
     volumes: 
