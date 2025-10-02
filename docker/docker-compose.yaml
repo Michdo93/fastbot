@@ -8,6 +8,7 @@ services:
     container_name: fastbot-student-humble
     environment:
       - ROBOT_NAME=fastbot_X
+      - ROS_DOMAIN_ID=0
       - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
       - CYCLONEDDS_URI=/var/lib/theconstruct.rrl/cyclonedds.xml
     group_add:
