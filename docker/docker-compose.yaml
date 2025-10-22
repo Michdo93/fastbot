@@ -7,7 +7,6 @@ services:
     network_mode: host
     container_name: fastbot-humble-container
     environment:
-      - ROBOT_NAME=fastbot
       - ROS_DOMAIN_ID=0
       # Uncomment environment variables below if robot is registered with The Construct's Real Robot Service
       - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
@@ -25,6 +24,8 @@ services:
       - ./volumes/fastbot_body.xacro:/root/ros2_ws/install/fastbot_description/share/fastbot_description/models/urdf/fastbot_body.xacro
       - ./volumes/motor_driver.py:/root/ros2_ws/install/serial_motor/lib/python3.10/site-packages/serial_motor/motor_driver.py
       - ./volumes/battery_monitor.py:/root/ros2_ws/install/fastbot_power_module_battery_monitor/lib/python3.10/site-packages/fastbot_power_module_battery_monitor/battery_monitor.py
+      - ./volumes/serial_motor.launch.py:/root/ros2_ws/install/serial_motor/share/serial_motor/launch/serial_motor.launch.py
+
     entrypoint: /ros_entrypoint.sh
     command: ["/bringup.sh"]
     restart: always

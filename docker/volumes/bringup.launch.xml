@@ -2,7 +2,6 @@
 <launch>
 
     <arg name="use_sim_time" default="False"/>
-    <arg name="robot_name" default="fastbot_1"/>
     <arg name="robot_file" default="fastbot_multi.xacro"/>
     <arg name="serial_port" default="/dev/arduino_nano"/>
     <arg name="baud_rate" default="57600"/>
@@ -11,7 +10,6 @@
 
     <!-- Differential serial motor driver -->
     <include file="$(find-pkg-share serial_motor)/launch/serial_motor.launch.py">
-        <arg name="robot_name" value="$(var robot_name)"/>
         <arg name="serial_port" value="$(var serial_port)"/>
         <arg name="baud_rate" value="$(var baud_rate)"/>
         <arg name="loop_rate" value="$(var loop_rate)"/>
@@ -19,14 +17,13 @@
     </include>
 
     <!-- Raspberry Pi camera -->
-    <node pkg="v4l2_camera" exec="v4l2_camera_node" name="v4l2_camera_node" namespace="$(var robot_name)" output="screen">
+    <node pkg="v4l2_camera" exec="v4l2_camera_node" name="v4l2_camera_node" output="screen">
     	<param name="image_size" value="[320, 240]"/>
-        <param name="camera_frame_id" value="$(var robot_name)_camera"/>
+        <param name="camera_frame_id" value="camera"/>
     </node>
 
     <!-- Robot state publisher -->
     <include file="$(find-pkg-share fastbot_description)/launch/robot_state_publisher.launch.py">
-        <arg name="robot_name" value="$(var robot_name)"/>
         <arg name="robot_file" value="$(var robot_file)"/>
     </include>
 
