@@ -7,11 +7,11 @@ services:
     network_mode: host
     container_name: fastbot-humble-container
     environment:
-      - ROBOT_NAME=fastbot_X
+      - ROBOT_NAME=fastbot
       - ROS_DOMAIN_ID=0
       # Uncomment environment variables below if robot is registered with The Construct's Real Robot Service
-      #- RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
-      #- CYCLONEDDS_URI=/var/lib/theconstruct.rrl/cyclonedds_husarnet.xml
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - CYCLONEDDS_URI=/var/lib/theconstruct.rrl/cyclonedds.xml
     group_add:
       - "44"  # Video group GID
     volumes: 
