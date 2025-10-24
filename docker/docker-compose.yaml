@@ -25,6 +25,7 @@ services:
       - ./volumes/motor_driver.py:/root/ros2_ws/install/serial_motor/lib/python3.10/site-packages/serial_motor/motor_driver.py
       - ./volumes/battery_monitor.py:/root/ros2_ws/install/fastbot_power_module_battery_monitor/lib/python3.10/site-packages/fastbot_power_module_battery_monitor/battery_monitor.py
       - ./volumes/serial_motor.launch.py:/root/ros2_ws/install/serial_motor/share/serial_motor/launch/serial_motor.launch.py
+      - ./volumes/robot_state_publisher.launch.py:/root/ros2_ws/install/robot_state_publisher/share/robot_state_publisher/launch/robot_state_publisher.launch.py
 
     entrypoint: /ros_entrypoint.sh
     command: ["/bringup.sh"]
