@@ -15,7 +15,7 @@ def launch_setup(context, *args, **kwargs):
     robot_name = LaunchConfiguration("robot_name").perform(context)
     robot_file = LaunchConfiguration("robot_file").perform(context)
     robot_description_topic_name = "/robot_description"
-    robot_state_publisher_name = robot_name + "_robot_state_publisher"
+    robot_state_publisher_name = "robot_state_publisher"
     joint_state_topic_name = "/joint_states"
 
     package_description = "fastbot_description"
@@ -37,10 +37,6 @@ def launch_setup(context, *args, **kwargs):
         name=robot_state_publisher_name,
         emulate_tty=True,
         parameters=[{"use_sim_time": True, "robot_description": xml}],
-        remappings=[
-            ("/robot_description", robot_description_topic_name),
-            ("/joint_states", joint_state_topic_name),
-        ],
         output="screen",
     )
 
