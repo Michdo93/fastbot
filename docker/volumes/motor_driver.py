@@ -64,7 +64,7 @@ class MotorDriver(Node):
 
         self._sub_cmd_vel = self.create_subscription(
             Twist,
-            "cmd_vel",
+            "cmd_vel_safe",
             self.cmd_vel_callback,
             10,
             callback_group=self.callback_group,

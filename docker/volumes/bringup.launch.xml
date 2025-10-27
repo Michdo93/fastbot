@@ -27,4 +27,7 @@
         <arg name="robot_file" value="$(var robot_file)"/>
     </include>
 
+    <!-- Velocity Limiter -->
+    <node pkg="serial_motor" exec="velocity_limiter.py" name="velocity_limiter" output="screen"/>
+
 </launch>

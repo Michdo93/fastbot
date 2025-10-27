@@ -28,7 +28,7 @@ services:
       # Add modified robot_state_publisher launch file to remove namespace in topics:
       - ./volumes/robot_state_publisher.launch.py:/root/ros2_ws/install/fastbot_description/share/fastbot_description/launch/robot_state_publisher.launch.py
       # Add cmd_vel limiter:
-      # - ./volumes/velocity_limiter.py:/root/ros2_ws/install/serial_motor/lib/python3.10/site-packages/serial_motor/velocity_limiter.py
+      - ./volumes/velocity_limiter.py:/root/ros2_ws/install/serial_motor/lib/serial_motor/velocity_limiter.py
 
     entrypoint: /ros_entrypoint.sh
     command: ["/bringup.sh"]
