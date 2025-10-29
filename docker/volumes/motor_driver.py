@@ -375,8 +375,8 @@ class MotorDriver(Node):
         # Create and publish odometry message
         odom_msg = Odometry()
         odom_msg.header.stamp = current_time.to_msg()
-        odom_msg.header.frame_id = "fastbot_odom"
-        odom_msg.child_frame_id = "fastbot_base_link"
+        odom_msg.header.frame_id = "odom"
+        odom_msg.child_frame_id = "base_link"
 
         # Set position
         odom_msg.pose.pose.position.x = self.x
@@ -463,9 +463,9 @@ class MotorDriver(Node):
         # Create transform message
         transform = TransformStamped()
         transform.header.stamp = self.last_enc_read_time.to_msg()
-        transform.header.frame_id = "fastbot_odom"
-        transform.child_frame_id = "fastbot_base_link"
-        
+        transform.header.frame_id = "odom"
+        transform.child_frame_id = "base_link"
+
         # Set translation (position)
         transform.transform.translation.x = self.x
         transform.transform.translation.y = self.y
