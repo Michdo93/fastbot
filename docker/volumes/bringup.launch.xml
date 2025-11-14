@@ -6,7 +6,7 @@
     <arg name="serial_port" default="/dev/arduino_nano"/>
     <arg name="baud_rate" default="57600"/>
     <arg name="loop_rate" default="30"/>
-    <arg name="encoder_cpr" default="580"/>
+    <arg name="encoder_cpr" default="2520"/>
 
     <!-- Differential serial motor driver -->
     <include file="$(find-pkg-share serial_motor)/launch/serial_motor.launch.py">
@@ -28,6 +28,6 @@
     </include>
 
     <!-- Velocity Limiter -->
-    <node pkg="serial_motor" exec="velocity_limiter.py" name="velocity_limiter" output="screen"/>
+	    <!-- <node pkg="serial_motor" exec="velocity_limiter.py" name="velocity_limiter" output="screen"/> -->
 
 </launch>
