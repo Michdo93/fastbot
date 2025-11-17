@@ -54,7 +54,7 @@ class MotorDriver(Node):
         # Kinematic parameters for differential drive.
         self.declare_parameter("wheel_diameter", value=0.065)
         self.wheel_diameter = self.get_parameter("wheel_diameter").value
-        self.declare_parameter("wheel_separation", value=0.125)
+        self.declare_parameter("wheel_separation", value=0.12)
         self.wheel_separation = self.get_parameter("wheel_separation").value
         self.wheel_radius = self.wheel_diameter / 2
 
@@ -64,7 +64,7 @@ class MotorDriver(Node):
 
         self._sub_cmd_vel = self.create_subscription(
             Twist,
-            "cmd_vel",
+            "cmd_vel_safe",
             self.cmd_vel_callback,
             10,
             callback_group=self.callback_group,

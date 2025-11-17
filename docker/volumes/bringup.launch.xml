@@ -28,6 +28,6 @@
     </include>
 
     <!-- Velocity Limiter -->
-	    <!-- <node pkg="serial_motor" exec="velocity_limiter.py" name="velocity_limiter" output="screen"/> -->
+    <node pkg="serial_motor" exec="velocity_limiter.py" name="velocity_limiter" output="screen"/>
 
 </launch>
