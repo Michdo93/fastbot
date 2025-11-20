@@ -9,7 +9,7 @@ class VelocityLimiter(Node):
         super().__init__('velocity_limiter')
 
         # Declare parameters
-        self.declare_parameter('max_linear', 0.35)   # m/s
+        self.declare_parameter('max_linear', 0.25)   # m/s
         self.declare_parameter('max_angular', 2.0)  # rad/s
         self.declare_parameter('min_linear', 0.1)   # m/s
         self.declare_parameter('min_angular', 0.5)  # rad/s
