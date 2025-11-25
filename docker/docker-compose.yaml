@@ -9,7 +9,7 @@ services:
     environment:
       - ROBOT_NAME=fastbot_X
       - ROS_DOMAIN_ID=0
-      - RMW_IMPLEMENTATION = rmw_cyclonedds_cpp
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
       # Uncomment environment variables below if robot is registered with The Construct's Real Robot Service
       #- CYCLONEDDS_URI=/var/lib/theconstruct.rrl/cyclonedds_husarnet.xml
     group_add:
